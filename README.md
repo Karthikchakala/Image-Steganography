@@ -23,13 +23,20 @@ The model uses an autoencoder-based architecture with three main components:
 2. **Hide Network**: Combines the prepared secret features with the cover image to generate the container image
 3. **Reveal Network**: Extracts and reconstructs the secret image from the container image
 
+**Basic Working Model:**
 ![Basic Working Model](steganography/results/base.gif)
 
+**Steganographic Architecture Diagram:**
 ![Steganographic Architecture](steganography/results/steg_arch.png)
 
+**Full Model Architecture (Combined Hide and Reveal Networks):**
 ![Full Model Architecture](steganography/results/model_double.png)
 
-![Hide Network](steganography/results/hide.png) ![Reveal Network](steganography/results/reveal.png)
+**Hide Network Architecture:**
+![Hide Network](steganography/results/hide.png)
+
+**Reveal Network Architecture:**
+![Reveal Network](steganography/results/reveal.png)
 
 ### Training Process
 
@@ -238,8 +245,10 @@ The model is trained for 100 epochs with a batch size of 8 using the Adam optimi
 
 Where `c` and `s` are cover and secret images respectively, and `β` is the weight for secret reconstruction (set to 0.75).
 
+**Training Graph:**
 ![Training Graph](steganography/results/train_graph.png)
 
+**Training Loss Graph:**
 ![Training Loss Graph](steganography/results/losses.png)
 
 ## Demo Results
@@ -247,10 +256,13 @@ Where `c` and `s` are cover and secret images respectively, and `β` is the weig
 ### Image Results
 
 Sample results demonstrate the model's ability to hide and reveal images:
+
+**Input Images (Secret and Cover):**
 - **Inputs**: Secret image and Cover image (both 224x224 RGB)
 
 ![Input Images](steganography/results/input.png)
 
+**Output Images (Container and Revealed Secret):**
 - **Outputs**: Container image (cover with hidden secret) and Revealed secret image
 
 ![Output Images](steganography/results/output.png)
@@ -261,10 +273,13 @@ Sample results demonstrate the model's ability to hide and reveal images:
 ### Video Results
 
 The system extends to video data by processing frames sequentially:
+
+**Input Videos (Secret and Cover):**
 - **Inputs**: Secret video and Cover video
 
 ![Secret Input](steganography/results/secret_input.gif) ![Cover Input](steganography/results/cover_input.gif)
 
+**Output Videos (Container and Revealed Secret):**
 - **Outputs**: Container video (cover with hidden secret) and Revealed secret video
 
 ![Secret Output](steganography/results/secret_outvid.gif) ![Cover Output](steganography/results/cover_outvid.gif)
