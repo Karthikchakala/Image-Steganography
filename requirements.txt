@@ -1,0 +1,9 @@
+# Python 3.7.9 required
+tensorflow>=2.0.0
+keras>=2.2.4
+opencv-python>=3.0.0
+numpy
+Pillow
+scikit-image
+imageio
+matplotlib

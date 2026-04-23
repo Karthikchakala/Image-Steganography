@@ -23,6 +23,8 @@ The model uses an autoencoder-based architecture with three main components:
 2. **Hide Network**: Combines the prepared secret features with the cover image to generate the container image
 3. **Reveal Network**: Extracts and reconstructs the secret image from the container image
 
+![Basic Architecture](steganography/steg_arch.png)
+
 ### Training Process
 
 - Both networks are trained simultaneously as a single model
@@ -202,20 +204,35 @@ The model is trained for 100 epochs with a batch size of 8 using the Adam optimi
 
 Where `c` and `s` are cover and secret images respectively, and `β` is the weight for secret reconstruction (set to 0.75).
 
+![Training Loss Graph](steganography/losses.png)
+
 ## Demo Results
 
 ### Image Results
 
 Sample results demonstrate the model's ability to hide and reveal images:
 - **Inputs**: Secret image and Cover image (both 224x224 RGB)
+
+![Input Images](steganography/results/input.png)
+
 - **Outputs**: Container image (cover with hidden secret) and Revealed secret image
+
+![Output Images](steganography/results/output.png)
+
 - The revealed secret image closely matches the original with minimal loss
+- **Training MSE**: 0.03, **Test MSE**: 0.02
 
 ### Video Results
 
 The system extends to video data by processing frames sequentially:
 - **Inputs**: Secret video and Cover video
+
+![Secret Input](steganography/videos/secret_input.gif) ![Cover Input](steganography/videos/cover_input.gif)
+
 - **Outputs**: Container video (cover with hidden secret) and Revealed secret video
+
+![Secret Output](steganography/videos/secret_outvid.gif) ![Cover Output](steganography/videos/cover_outvid.gif)
+
 - Videos are processed in batches of 4 frames for efficiency
 - Output videos can be enhanced using denoising and sharpening techniques
 
