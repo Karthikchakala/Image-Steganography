@@ -23,7 +23,13 @@ The model uses an autoencoder-based architecture with three main components:
 2. **Hide Network**: Combines the prepared secret features with the cover image to generate the container image
 3. **Reveal Network**: Extracts and reconstructs the secret image from the container image
 
-![Basic Architecture](steganography/steg_arch.png)
+![Basic Working Model](steganography/results/base.gif)
+
+![Steganographic Architecture](steganography/results/steg_arch.png)
+
+![Full Model Architecture](steganography/results/model_double.png)
+
+![Hide Network](steganography/results/hide.png) ![Reveal Network](steganography/results/reveal.png)
 
 ### Training Process
 
@@ -61,19 +67,33 @@ pdp/
 │   ├── enhance.py             # Enhance revealed video quality
 │   ├── test.py                # Test the model on sample images
 │   ├── eval.py                # Evaluate model performance
-│   ├── models/                # Trained model files
-│   │   ├── hide.keras         # Hide network model
-│   │   └── reveal.keras       # Reveal network model
+│   ├── hide.keras             # Hide network model
+│   ├── reveal.keras           # Reveal network model
+│   ├── models/                # Model architecture diagrams
+│   │   ├── hide.h5            # Hide model (HDF5 format)
+│   │   ├── hide.png           # Hide network diagram
+│   │   ├── reveal.h5          # Reveal model (HDF5 format)
+│   │   └── reveal.png         # Reveal network diagram
 │   ├── checkpoints/           # Training checkpoints
 │   ├── dataset/               # Training/validation data
 │   │   ├── train_data/        # Training images
 │   │   ├── val_data/          # Validation images
 │   │   └── eval_data/         # Evaluation images
 │   ├── results/               # Output videos and images
+│   │   ├── input.png          # Sample input images
+│   │   └── output.png         # Sample output images
 │   ├── videos/                # Input videos for testing
+│   │   ├── secret.mp4         # Secret video sample
+│   │   ├── cover.mp4          # Cover video sample
+│   │   ├── secret_input.gif   # Secret input animation
+│   │   ├── cover_input.gif    # Cover input animation
+│   │   ├── secret_outvid.gif  # Secret output animation
+│   │   └── cover_outvid.gif   # Cover output animation
 │   ├── test_images/           # Test image data
 │   └── logs/                  # TensorBoard logs
-└── steg37/                    # Additional dependencies
+├── .gitignore                 # Git ignore file
+├── requirements.txt           # Python dependencies
+└── README.md                  # This file
 ```
 
 ## Where Results Are Stored
@@ -83,9 +103,16 @@ All output files are stored in the `steganography/results/` directory:
 ### Video Outputs
 - **cover_outvid_1.avi** - Container video (secret hidden inside cover)
 - **cover_outvid_1.mp4** - Container video in MP4 format
+- **cover_outvid_224.avi** - Container video (224x224 resolution)
+- **cover_outvid_300.avi** - Container video (300x300 resolution)
+- **cover_outvid_plain.avi** - Container video without shuffle
+- **cover_outvid_reversed.avi** - Container video reversed
+- **cover_outvid_shuffle.avi** - Container video with shuffle
 - **secret_outvid_1.avi** - Revealed secret video
 - **secret_outvid_300.avi** - Revealed secret video (300x300 resolution)
-- **enhanced_secret_300.avi** - Enhanced secret video
+- **secret_outvid_300.mp4** - Revealed secret video in MP4 format
+- **secret_outvid_plain.avi** - Revealed secret video without shuffle
+- **secret_outvid_shuffle.avi** - Revealed secret video with shuffle
 - **enhanced_secret_300_sharp.avi** - Sharpened secret video
 - **enhanced_secret_300_sharp_denoise.avi** - Denoised and sharpened secret video
 
@@ -116,7 +143,7 @@ All output files are stored in the `steganography/results/` directory:
 1. Clone the repository
 2. Install dependencies:
 ```bash
-pip install tensorflow keras opencv-python numpy pillow scikit-image imageio matplotlib
+pip install -r requirements.txt
 ```
 
 ## Usage
@@ -142,28 +169,33 @@ python split_model.py checkpoints/steg_model-XX.keras
 ### Hiding a Secret Video
 
 ```bash
-python video_hide.py --model models/hide.keras --secret_video videos/secret.mp4 --cover_video videos/cover.mp4
+cd steganography
+python video_hide.py --model hide.keras --secret_video videos/secret.mp4 --cover_video videos/cover.mp4
 ```
 
 With block shuffling (for added security):
 ```bash
-python video_hide.py --model models/hide.keras --secret_video videos/secret.mp4 --cover_video videos/cover.mp4 --shuffle
+cd steganography
+python video_hide.py --model hide.keras --secret_video videos/secret.mp4 --cover_video videos/cover.mp4 --shuffle
 ```
 
 ### Revealing the Secret Video
 
 ```bash
-python video_reveal.py --model models/reveal.keras --container_video results/cover_outvid_1.avi
+cd steganography
+python video_reveal.py --model reveal.keras --container_video results/cover_outvid_1.avi
 ```
 
 With block shuffling (if used during hiding):
 ```bash
-python video_reveal.py --model models/reveal.keras --container_video results/cover_outvid_1.avi --shuffle
+cd steganography
+python video_reveal.py --model reveal.keras --container_video results/cover_outvid_1.avi --shuffle
 ```
 
 ### Enhancing the Revealed Video
 
 ```bash
+cd steganography
 python enhance.py --input_video results/secret_outvid_300.avi --denoise --sharpen
 ```
 
@@ -171,12 +203,14 @@ python enhance.py --input_video results/secret_outvid_300.avi --denoise --sharpe
 
 Hide secret image in cover image:
 ```bash
-python image_hide.py --model models/hide.keras --secret_image test/secret.png --cover_image test/cover.png
+cd steganography
+python image_hide.py --model hide.keras --secret_image test/secret.png --cover_image test/cover.png
 ```
 
 Reveal secret image from container:
 ```bash
-python image_reveal.py --model models/reveal.keras --container_image test/container.png
+cd steganography
+python image_reveal.py --model reveal.keras --container_image test/container.png
 ```
 
 ## Key Features
@@ -204,7 +238,9 @@ The model is trained for 100 epochs with a batch size of 8 using the Adam optimi
 
 Where `c` and `s` are cover and secret images respectively, and `β` is the weight for secret reconstruction (set to 0.75).
 
-![Training Loss Graph](steganography/losses.png)
+![Training Graph](steganography/results/train_graph.png)
+
+![Training Loss Graph](steganography/results/losses.png)
 
 ## Demo Results
 
@@ -227,11 +263,11 @@ Sample results demonstrate the model's ability to hide and reveal images:
 The system extends to video data by processing frames sequentially:
 - **Inputs**: Secret video and Cover video
 
-![Secret Input](steganography/videos/secret_input.gif) ![Cover Input](steganography/videos/cover_input.gif)
+![Secret Input](steganography/results/secret_input.gif) ![Cover Input](steganography/results/cover_input.gif)
 
 - **Outputs**: Container video (cover with hidden secret) and Revealed secret video
 
-![Secret Output](steganography/videos/secret_outvid.gif) ![Cover Output](steganography/videos/cover_outvid.gif)
+![Secret Output](steganography/results/secret_outvid.gif) ![Cover Output](steganography/results/cover_outvid.gif)
 
 - Videos are processed in batches of 4 frames for efficiency
 - Output videos can be enhanced using denoising and sharpening techniques
